@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halaman Pertamaku</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #eef3f8; color: #222; }
+    .wrap { max-width: 480px; margin: 0 auto; }
+    h1 { color: #0099dd; font-size: 1.5rem; margin: 8px 0 16px; }
+    .card { background: #fff; padding: 16px; border-radius: 12px; margin-bottom: 14px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    #jam { font-size: 2rem; font-weight: bold; color: #0099dd; }
+    #tanggal { color: #666; margin-top: 4px; }
+    .row { display: flex; gap: 8px; }
+    input[type=text] { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+    button { padding: 10px 14px; border: 0; border-radius: 8px; background: #0099dd; color: #fff;
+             font-size: 1rem; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 12px 0 0; }
+    li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eee; }
+    li.selesai span { text-decoration: line-through; color: #999; }
+    li span { flex: 1; }
+    li .hapus { background: #e55; padding: 4px 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Halo, selamat datang! 👋</h1>
+
+    <div class="card">
+      <div id="jam">--:--:--</div>
+      <div id="tanggal"></div>
+    </div>
+
+    <div class="card">
+      <strong>Daftar Tugas</strong>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="tugasBaru" placeholder="Tulis tugas...">
+        <button onclick="tambah()">Tambah</button>
+      </div>
+      <ul id="daftar"></ul>
+    </div>
+  </div>
+
+  <script>
+    function updateJam() {
+      var d = new Date();
+      document.getElementById('jam').textContent = d.toLocaleTimeString('id-ID');
+      document.getElementById('tanggal').textContent =
+        d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    setInterval(updateJam, 1000);
+    updateJam();
+
+    var tugas = [];
+    try { tugas = JSON.parse(localStorage.getItem('tugas')) || []; } catch (e) {}
+
+    function simpan() {
+      try { localStorage.setItem('tugas', JSON.stringify(tugas)); } catch (e) {}
+    }
+
+    function tampil() {
+      var ul = document.getElementById('daftar');
+      ul.innerHTML = '';
+      tugas.forEach(function (t, i) {
+        var li = document.createElement('li');
+        if (t.selesai) li.className = 'selesai';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = t.selesai;
+        cb.onchange = function () { tugas[i].selesai = cb.checked; simpan(); tampil(); };
+        var sp = document.createElement('span');
+        sp.textContent = t.teks;
+        var hp = document.createElement('button');
+        hp.className = 'hapus';
+        hp.textContent = 'x';
+        hp.onclick = function () { tugas.splice(i, 1); simpan(); tampil(); };
+        li.append(cb, sp, hp);
+        ul.appendChild(li);
+      });
+    }
+
+    function tambah() {
+      var inp = document.getElementById('tugasBaru');
+      var teks = inp.value.trim();
+      if (!teks) return;
+      tugas.push({ teks: teks, selesai: false });
+      inp.value = '';
+      simpan();
+      tampil();
+    }
+
+    document.getElementById('tugasBaru').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') tambah();
+    });
+
+    tampil();
+  </script>
+</body>
+</html>
